@@ -1,0 +1,34 @@
+plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
+version = '1.0.2'
+group = 'com.miteinfo'
+repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' } }
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+loom { mods { mite_info_hud { sourceSet sourceSets.main } } }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25; withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8'; options.compilerArgs.add('-proc:none') }
+tasks.test { failOnNoDiscoveredTests = false }
+jar { from('LICENSE'); from('THIRD_PARTY_NOTICES.md') }
+def miteJarFile = file(providers.gradleProperty('miteJar').orElse('libs/26.3-MITE-Evolved.jar').get())
+if (!miteJarFile.isFile()) throw new GradleException('Missing external dependency: supply -PmiteJar=path/to/dependency.jar')
+dependencies { compileOnly files(miteJarFile); testRuntimeOnly files(miteJarFile) }
+def configCenterJarFile = file(providers.gradleProperty('configCenterJar').orElse('libs/mite-config-center-1.0.0.jar').get())
+if (!configCenterJarFile.isFile()) throw new GradleException('Missing external dependency: supply -PconfigCenterJar=path/to/dependency.jar')
+dependencies { compileOnly files(configCenterJarFile); testRuntimeOnly files(configCenterJarFile) }
+tasks.register('hudPreferencesTest', JavaExec) {
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.miteinfo.hud.HudPreferencesTest'
+    jvmArgs '-ea', '-XX:ActiveProcessorCount=2'
+}
+tasks.named('check') { dependsOn tasks.named('hudPreferencesTest') }
+tasks.register('miteForecastTest', JavaExec) {
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.miteinfo.hud.MiteForecastTest'
+    jvmArgs '-ea', '-XX:ActiveProcessorCount=2'
+}
+tasks.named('check') { dependsOn tasks.named('miteForecastTest') }

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mite_info_hud",
+  "version": "1.0.2",
+  "name": "MITE Info HUD",
+  "description": "Configurable client information overlay for MITE.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.miteinfo.hud.HudClient"
+    ],
+    "mite_config_page": [
+      "com.miteinfo.hud.HudConfigPage"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "26.3",
+    "mite": "*",
+    "mite_config_center": "^1.0.0"
+  },
+  "authors": [
+    "Animal"
+  ],
+  "license": "LicenseRef-Animal-Noncommercial",
+  "contact": {
+    "sources": "https://github.com/AAAAAnimals/mite-info-hud",
+    "homepage": "https://github.com/AAAAAnimals/mite-info-hud",
+    "issues": "https://github.com/AAAAAnimals/mite-info-hud/issues"
+  }
+}
